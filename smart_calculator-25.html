@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Smart Calculator - रोजमर्रा की गणनाओं के लिए मुफ्त ऑनलाइन कैलकुलेटर।">
+<title>Smart Calculator – All-in-One Calculator</title>
+<style>
+:root{--green:#087b45;--dark:#075b35;--light:#eaf7ef;--text:#173326;--muted:#607469;--white:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Devanagari",sans-serif;background:#f5faf6;color:var(--text)}
+header{background:linear-gradient(120deg,var(--dark),#12a05b);color:white;padding:28px 16px;text-align:center}
+header h1{margin:0 0 8px;font-size:clamp(27px,5vw,40px)}header p{margin:0;color:#e1ffeb}
+.wrap{max-width:1100px;margin:22px auto;padding:0 14px}
+.search{width:100%;padding:14px 16px;border:1px solid #c9ded0;border-radius:12px;font-size:16px;outline-color:var(--green);margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:white;border:1px solid #e0ece4;border-radius:15px;padding:17px;box-shadow:0 4px 14px #0b65300b}
+.card h2{font-size:18px;margin:0 0 13px;color:var(--dark)}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}
+input,select{width:100%;padding:11px;border:1px solid #cbded1;border-radius:9px;font-size:15px;background:white}
+button{border:0;background:var(--green);color:white;padding:11px 14px;border-radius:9px;font-size:15px;cursor:pointer;margin-top:12px;width:100%}
+button:hover{background:var(--dark)}
+.result{background:var(--light);padding:11px;border-radius:9px;margin-top:12px;min-height:42px;font-weight:bold;color:var(--dark);overflow-wrap:anywhere}
+.calc{grid-column:1/-1}
+.calc-display{font-size:25px;text-align:right;background:#f7fbf8}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.keys button{margin:0;font-size:19px;padding:14px 5px}.keys .alt{background:#5e7668}.keys .equal{background:#e18b19}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>🧮 Smart Calculator</h1><p>आपकी रोज़मर्रा की गणनाओं के लिए 15 मुफ्त कैलकुलेटर</p></header>
+<main class="wrap">
+<input class="search" id="search" placeholder="कैलकुलेटर खोजें... जैसे GST, उम्र, EMI" oninput="filterCards()">
+<div class="grid" id="grid">
+<section class="card calc" data-name="simple साधारण calculator">
+<h2>1. साधारण कैलकुलेटर</h2>
+<input id="display" class="calc-display" placeholder="0" readonly>
+<div class="keys">
+<button class="alt" onclick="clearDisplay()">C</button><button class="alt" onclick="backspace()">⌫</button><button class="alt" onclick="press('%')">%</button><button class="alt" onclick="press('/')">÷</button>
+<button onclick="press('7')">7</button><button onclick="press('8')">8</button><button onclick="press('9')">9</button><button class="alt" onclick="press('*')">×</button>
+<button onclick="press('4')">4</button><button onclick="press('5')">5</button><button onclick="press('6')">6</button><button class="alt" onclick="press('-')">−</button>
+<button onclick="press('1')">1</button><button onclick="press('2')">2</button><button onclick="press('3')">3</button><button class="alt" onclick="press('+')">+</button>
+<button onclick="press('0')">0</button><button onclick="press('.')">.</button><button class="equal" style="grid-column:span 2" onclick="calculate()">=</button>
+</div></section>
+
+<section class="card" data-name="scientific वैज्ञानिक calculator"><h2>2. Scientific Calculator</h2>
+<label>संख्या</label><input id="sci" type="number" placeholder="उदाहरण: 45">
+<div class="grid" style="grid-template-columns:repeat(2,1fr);gap:6px">
+<button onclick="sci('sqrt')">√x</button><button onclick="sci('square')">x²</button><button onclick="sci('sin')">sin (डिग्री)</button><button onclick="sci('cos')">cos (डिग्री)</button><button onclick="sci('tan')">tan (डिग्री)</button><button onclick="sci('log')">log₁₀</button>
+</div><div class="result" id="sciOut">उत्तर यहाँ दिखेगा</div></section>
+
+<section class="card" data-name="gst जीएसटी calculator"><h2>3. GST Calculator</h2><label>राशि (₹)</label><input id="gstAmt" type="number" placeholder="1000"><label>GST दर</label><select id="gstRate"><option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option></select><button onclick="gst()">GST निकालें</button><div class="result" id="gstOut">उत्तर यहाँ दिखेगा</div></section>
+
+<section class="card" data-name="age उम्र calculator"><h2>4. Age Calculator</h2><label>जन्म तारीख</label><input id="dob" type="date"><button onclick="age()">उम्र निकालें</button><div class="result" id="ageOut">उत्तर यहाँ दिखेगा</div></section>
+
+<section class="card" data-name="emi किस्त calculator"><h2>5. EMI Calculator</h2><label>लोन राशि (₹)</label><input id="emiP" type="number" placeholder="500000"><label>वार्षिक ब्याज (%)</label><input id="emiR" type="number" step="0.1" placeholder="9"><label>अवधि (वर्ष)</label><input id="emiY" type="number" placeholder="5"><button onclick="emi()">EMI निकालें</button><div class="result" id="emiOut">उत्तर यहाँ दिखेगा</div></section>
+
+<section class="card" data-name="percentage प्रतिशत calculator"><h2>6. Percentage Calculator</h2><label>कुल में से प्राप्त अंक/राशि</label><input id="perA" type="number"><label>कुल अंक/राशि</label><input id="perB" type="number"><button onclick="percentage()">प्रतिशत निकालें</button><div class="result" id="perOut">उत्तर यहाँ दिखेगा</div></section>
+
+<section class="card" data-name="discount छूट calculator"><h2>7. Discount Calculator</h2><label>मूल कीमत (₹)</label><input id="disA" type="number"><label>छूट (%)</label><input id="disB" type="number"><button onclick="discount()">छूट निकालें</button><div class="result" id="disOut">उत्तर यहाँ दिखेगा</div></section>
+
+<section class="card" data-name="bmi body mass index calculator"><h2>8. BMI Calculator</h2><label>वजन (kg)</label><input id="bmiW" type="number" step="0.1"><label>लंबाई (cm)</label><input id="bmiH" type="number" step="0.1"><button onclick="bmi()">BMI निकालें</button><div class="result" id="bmiOut">उत्तर यहाँ दिखेगा</div></section>
+
+<section class="card" data-name="loan लोन calculator"><h2>9. Loan Calculator</h2><label>लोन राशि (₹)</label><input id="loanP" type="number"><label>वार्षिक ब्याज (%)</label><input id="loanR" type="number" step="0.1"><label>अवधि (वर्ष)</label><input id="loanY" type="number"><button onclick="loan()">कुल भुगतान निकालें</button><div class="result" id="loanOut">उत्तर यहाँ दिखेगा</div></section>
+
+<section class="card" data-name="sip investment निवेश calculator"><h2>10. SIP Calculator</h2><label>मासिक निवेश (₹)</label><input id="sipP" type="number"><label>अनुमानित सालाना रिटर्न (%)</label><input id="sipR" type="number" step="0.1"><label>अवधि (वर्ष)</label><input id="sipY" type="number"><button onclick="sip()">SIP अनुमान देखें</button><div class="result" id="sipOut">उत्तर यहाँ दिखेगा</div></section>
+
+<section class="card" data-name="profit loss लाभ नुकसान calculator"><h2>11. Profit & Loss Calculator</h2><label>खरीद कीमत (₹)</label><input id="plBuy" type="number"><label>बिक्री कीमत (₹)</label><input id="plSell" type="number"><button onclick="pl()">लाभ/नुकसान निकालें</button><div class="result" id="plOut">उत्तर यहाँ दिखेगा</div></section>
+
+<section class="card" data-name="currency मुद्रा converter"><h2>12. Currency Converter</h2><label>राशि</label><input id="curAmt" type="number" value="1"><label>बदलें</label><select id="curPair"><option value="USD">USD से INR (अनुमानित)</option><option value="EUR">EUR से INR (अनुमानित)</option><option value="GBP">GBP से INR (अनुमानित)</option></select><button onclick="currency()">रूपांतरण देखें</button><div class="result" id="curOut">नोट: दरें उदाहरण हैं, लाइव एक्सचेंज रेट नहीं।</div></section>
+
+<section class="card" data-name="date तारीख calculator"><h2>13. Date Calculator</h2><label>पहली तारीख</label><input id="dateA" type="date"><label>दूसरी तारीख</label><input id="dateB" type="date"><button onclick="dateDiff()">दिनों का अंतर निकालें</button><div class="result" id="dateOut">उत्तर यहाँ दिखेगा</div></section>
+
+<section class="card" data-name="time समय calculator"><h2>14. Time Calculator</h2><label>घंटे</label><input id="timeH" type="number" value="1"><label>मिनट</label><input id="timeM" type="number" value="30"><label>सेकंड</label><input id="timeS" type="number" value="0"><button onclick="timeCalc()">कुल समय निकालें</button><div class="result" id="timeOut">उत्तर यहाँ दिखेगा</div></section>
+
+<section class="card" data-name="unit converter इकाई बदलें"><h2>15. Unit Converter</h2><label>मान</label><input id="unitVal" type="number" value="1"><label>रूपांतरण</label><select id="unitType"><option value="kmmi">किलोमीटर → मील</option><option value="mikm">मील → किलोमीटर</option><option value="mft">मीटर → फीट</option><option value="ftm">फीट → मीटर</option><option value="kgp">किलोग्राम → पाउंड</option><option value="plkg">पाउंड → किलोग्राम</option><option value="lml">लीटर → मिलीलीटर</option><option value="ml l">मिलीलीटर → लीटर</option></select><button onclick="unit()">बदलें</button><div class="result" id="unitOut">उत्तर यहाँ दिखेगा</div></section>
+</div></main>
+<footer>© <span id="year"></span> Smart Calculator | मुफ्त ऑनलाइन कैलकुलेटर</footer>
+<script>
+const $=id=>document.getElementById(id), num=id=>Number($(id).value), fmt=n=>Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
+function out(id,s){$(id).textContent=s}
+function filterCards(){let q=$('search').value.toLowerCase();document.querySelectorAll('.card').forEach(c=>c.classList.toggle('hidden',!c.dataset.name.toLowerCase().includes(q)))}
+function press(v){$('display').value+=v}function clearDisplay(){$('display').value=''}function backspace(){$('display').value=$('display').value.slice(0,-1)}
+function calculate(){try{let e=$('display').value;if(!/^[0-9+\-*/%.() ]+$/.test(e))throw 0;let r=Function('"use strict";return ('+e+')')();$('display').value=Number.isFinite(r)?r:'त्रुटि'}catch{$('display').value='त्रुटि'}}
+function sci(op){let x=num('sci');if(!Number.isFinite(x))return out('sciOut','कृपया संख्या भरें');let r={sqrt:Math.sqrt(x),square:x*x,sin:Math.sin(x*Math.PI/180),cos:Math.cos(x*Math.PI/180),tan:Math.tan(x*Math.PI/180),log:Math.log10(x)}[op];out('sciOut',Number.isFinite(r)?fmt(r):'इस संख्या के लिए परिणाम उपलब्ध नहीं')}
+function gst(){let a=num('gstAmt'),r=num('gstRate');if(a<0)return out('gstOut','सही राशि भरें');out('gstOut',`GST: ₹${fmt(a*r/100)} | कुल राशि: ₹${fmt(a*(1+r/100))}`)}
+function age(){if(!$('dob').value)return out('ageOut','जन्म तारीख चुनें');let b=new Date($('dob').value+'T00:00:00'),t=new Date();if(b>t)return out('ageOut','जन्म तारीख भविष्य की नहीं हो सकती');let y=t.getFullYear()-b.getFullYear(),m=t.getMonth()-b.getMonth(),d=t.getDate()-b.getDate();if(d<0){m--;d+=new Date(t.getFullYear(),t.getMonth(),0).getDate()}if(m<0){y--;m+=12}out('ageOut',`${y} साल, ${m} महीने, ${d} दिन`)}
+function emi(){let p=num('emiP'),r=num('emiR')/1200,n=num('emiY')*12;if(p<=0||n<=0||num('emiR')<0)return out('emiOut','सही विवरण भरें');let e=r===0?p/n:p*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);out('emiOut',`मासिक EMI: ₹${fmt(e)} | कुल भुगतान: ₹${fmt(e*n)} | ब्याज: ₹${fmt(e*n-p)}`)}
+function percentage(){let a=num('perA'),b=num('perB');out('perOut',b>0?`${fmt(a/b*100)}%`:'कुल राशि शून्य से अधिक होनी चाहिए')}
+function discount(){let a=num('disA'),b=num('disB');if(a<0||b<0||b>100)return out('disOut','सही कीमत और 0–100% छूट भरें');out('disOut',`छूट: ₹${fmt(a*b/100)} | अंतिम कीमत: ₹${fmt(a*(1-b/100))}`)}
+function bmi(){let w=num('bmiW'),h=num('bmiH')/100;if(w<=0||h<=0)return out('bmiOut','सही वजन और लंबाई भरें');let v=w/(h*h),c=v<18.5?'कम वजन':v<25?'सामान्य सीमा':v<30?'अधिक वजन':'मोटापे की श्रेणी';out('bmiOut',`BMI: ${fmt(v)} — ${c}. यह केवल सामान्य स्क्रीनिंग संकेतक है।`)}
+function loan(){let p=num('loanP'),r=num('loanR')/1200,n=num('loanY')*12;if(p<=0||n<=0||num('loanR')<0)return out('loanOut','सही विवरण भरें');let e=r===0?p/n:p*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);out('loanOut',`मासिक किस्त: ₹${fmt(e)} | कुल भुगतान: ₹${fmt(e*n)} | कुल ब्याज: ₹${fmt(e*n-p)}`)}
+function sip(){let p=num('sipP'),r=num('sipR')/1200,n=num('sipY')*12;if(p<=0||n<=0||num('sipR')<0)return out('sipOut','सही विवरण भरें');let v=r===0?p*n:p*((Math.pow(1+r,n)-1)/r)*(1+r);out('sipOut',`निवेश: ₹${fmt(p*n)} | अनुमानित मूल्य: ₹${fmt(v)} | अनुमानित लाभ: ₹${fmt(v-p*n)}. रिटर्न निश्चित नहीं है।`)}
+function pl(){let a=num('plBuy'),b=num('plSell');if(a<=0||b<0)return out('plOut','सही कीमतें भरें');let d=b-a;out('plOut',`${d>=0?'लाभ':'नुकसान'}: ₹${fmt(Math.abs(d))} (${fmt(Math.abs(d)/a*100)}%)`)}
+function currency(){let a=num('curAmt'),rates={USD:83.5,EUR:90.5,GBP:106};out('curOut',a>=0?`लगभग ₹${fmt(a*rates[$('curPair').value])} (उदाहरण दर; लाइव दर नहीं)`:'सही राशि भरें')}
+function dateDiff(){if(!$('dateA').value||!$('dateB').value)return out('dateOut','दोनों तारीखें चुनें');let a=new Date($('dateA').value+'T00:00:00'),b=new Date($('dateB').value+'T00:00:00');out('dateOut',`${Math.abs(Math.round((b-a)/86400000)).toLocaleString('en-IN')} दिन का अंतर`)}
+function timeCalc(){let h=num('timeH'),m=num('timeM'),s=num('timeS');if([h,m,s].some(x=>x<0))return out('timeOut','नकारात्मक मान न भरें');let t=Math.round(h*3600+m*60+s);out('timeOut',`${Math.floor(t/3600)} घंटे ${Math.floor(t%3600/60)} मिनट ${t%60} सेकंड | कुल ${t} सेकंड`)}
+function unit(){let v=num('unitVal'),k=$('unitType').value, f={'kmmi':.621371,'mikm':1.60934,'mft':3.28084,'ftm':.3048,'kgp':2.20462,'plkg':.453592,'lml':1000,'ml l':.001}[k];out('unitOut',Number.isFinite(v)?fmt(v*f):'सही मान भरें')}
+$('year').textContent=new Date().getFullYear();
+</script>
+</body></html>
